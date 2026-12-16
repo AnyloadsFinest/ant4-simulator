@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ANT-4 · Anyload virtual weighing bench</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#1a2532;font:15px/1.45 system-ui,sans-serif;--red:#c82234;--gray:#586675}
+header{background:white;border-bottom:1px solid #dbe1e6}
+nav,main{width:min(1130px,94%);margin:auto}nav,.row,.line{display:flex;align-items:center;gap:12px}
+nav{height:68px}nav strong{letter-spacing:-1px;font:bold italic 25px Arial;color:var(--red)}nav span{border-left:1px solid #ccd3d8;padding-left:14px}
+button,input,select{font:inherit;color:inherit}button,select{background:white;border:1px solid #cbd3db;border-radius:7px;padding:8px 14px;cursor:pointer;font-weight:600}button:hover{border-color:#617488;background:#f0f4f7}button:active{transform:translateY(2px)}button:focus-visible,[tabindex]:focus-visible{outline:3px solid #089bc6}
+nav button{margin-left:auto}h1{font-size:clamp(25px,4vw,34px);letter-spacing:-1.2px;margin:25px 0 3px}p{margin:0;color:var(--gray)}.grid{display:grid;grid-template-columns:1.85fr 1fr;gap:24px;margin:24px 0 18px}.card{background:white;border:1px solid #dce1e7;border-radius:14px;padding:22px;box-shadow:0 3px 8px #24304906}h2{font-size:18px;margin:0;letter-spacing:-.4px}
+.unit{background:linear-gradient(148deg,#404752,#171e27 68%);border:1px solid #15191f;border-radius:19px;padding:3% 4% 4%;box-shadow:inset 0 2px #ffffff38,0 8px 16px #15243521;color:white;container-type:inline-size}
+.line{justify-content:space-between}.brand{margin-bottom:2%;font-size:2.3cqw;letter-spacing:.14em;font-weight:650}.brand b{font:bold italic 3.3cqw Arial;letter-spacing:-.02em}
+.lcd{background:#f5f5f5;color:#141418;box-shadow:0 0 0 6px #10151d;border-radius:2px;overflow:hidden;aspect-ratio:640/360;display:grid;grid-template-rows:48fr 212fr 40fr 60fr;font-family:Arial,Helvetica,sans-serif;container-type:inline-size}
+.lcd>.hdr{grid-row:1}.lcd>#weight{grid-row:2}.lcd>#cells{grid-row:2/4}.lcd>.foot{grid-row:3}.lcd>.keys{grid-row:4}
+.hdr{background:#26262a;color:#fff;display:flex;align-items:center;gap:3%;padding:0 2.4%;font-weight:700;font-size:4.6cqw;letter-spacing:.04em}
+.hdr b{letter-spacing:.12em;font-size:1.05em}
+.hdr .rule{width:2px;height:54%;background:#4e4e54;flex:none}
+#mode.net{color:#f0a014}
+#banner{font-size:.72em;font-weight:700;letter-spacing:.06em;opacity:.9}
+#stable{margin-left:auto;color:rgb(255,193,82);font-size:.92em}
+#stable.on{color:rgb(92,228,160)}
+#fault{margin-left:auto;margin-right:-2.4%;background:#d71e28;color:#fff;align-self:stretch;display:flex;align-items:center;padding:0 4%;font-size:.86em}
+#weight{display:flex;align-items:flex-end;justify-content:center;gap:2%;padding:0 4% 1.5%;min-width:0}
+#digits{width:78%;height:88%;fill:#141418}#weight .wu{font-size:7cqw;font-weight:700;color:#404854;padding-bottom:6%;background:none;border:0;box-shadow:none}
+#cells{padding:1.2% 1.4%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:1.2%;background:#f5f5f5;min-height:0}
+#cells span{display:flex;justify-content:space-between;align-items:center;padding:0 4%;font-size:3.4cqw;background:#fff;border-left:6px solid #2463be;color:#141418}
+#cells span:nth-child(2){border-left-color:#149678}#cells span:nth-child(3){border-left-color:#8c50b4}#cells span:nth-child(4){border-left-color:#dc6e1e}
+#cells b{font-size:5cqw;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+.foot{display:flex;flex-direction:column;justify-content:center;gap:6%;padding:0 3.2%;min-width:0}
+.track{height:22%;background:#cdcdd2;border-radius:0}#barfill{display:block;height:100%;width:0;background:#109069}
+#barfill.hot{background:#d71e28}
+.meta{display:flex;justify-content:space-between;font-size:2.7cqw;font-weight:700;color:#48505c}
+.keys{display:flex;gap:2px;margin:0;padding:8px 2px;background:#26262a;align-items:stretch}
+.keys button{flex:1;padding:0;border:0;border-radius:2px;background:#4e4e54;color:#fff;font-size:3.3cqw;font-weight:700;box-shadow:none}
+.keys button:hover{filter:brightness(1.12);background:#4e4e54}
+.keys button.down,.keys button.down:hover{background:#d71e28;filter:none}
+#notice{margin:17px 0;color:#3d5265;font-size:14px;min-height:22px}
+label,small{font-weight:600;font-size:13px;color:var(--gray)}input[type=number]{width:106px;padding:7px;border:1px solid #becad4;border-radius:7px;text-align:right;font-size:18px;font-weight:600}input[type=range]{accent-color:var(--red);width:100%;margin:16px 0 10px}
+aside .row{gap:6px}aside button{padding:7px 9px;font-size:13px;flex:auto}
+hr{border:0;border-top:1px solid #e1e6eb;margin:20px 0}.platform{position:relative;background:linear-gradient(#a1b2c42b 1px,transparent 1px),linear-gradient(90deg,#a1b2c42b 1px,transparent 1px),#eef2f6;background-size:10% 10%;border:2px solid #bccad6;border-radius:9px;margin:13px 0;height:185px;cursor:crosshair;touch-action:none;user-select:none}
+.platform span{position:absolute;background:#fff;padding:3px 6px;font:600 13px monospace;border:1px solid #d0dae3;border-radius:4px;pointer-events:none;z-index:1}
+#point{position:absolute;width:28px;height:28px;border-radius:50%;background:var(--red);box-shadow:0 0 0 8px #ce263925,0 3px 6px #3334;border:3px solid white;transform:translate(-50%,-50%);pointer-events:none}
+.stats{display:flex;margin:16px 0 0;gap:12px}.stats div{flex:1}.stats b{display:block;font-size:clamp(15px,2vw,23px);font-variant-numeric:tabular-nums}#tickets{max-height:170px;overflow:auto;font:14px/1.7 monospace;margin-top:12px;white-space:pre-wrap}footer{font-size:13px;color:var(--gray);padding:0 0 25px}#center{flex:none}
+@media(max-width:790px){.grid{grid-template-columns:1fr;gap:14px}.card{padding:16px}nav span{font-size:13px}nav strong{font-size:20px}.unit{padding:4%}.keys button{font-size:3.3cqw;padding:3% 0}.stats{gap:7px}}
+</style>
+<header><nav><strong>ANYLOAD</strong><span>Virtual bench</span><button id="reset">Reset</button></nav></header>
+<main><h1>ANT-4 weighing simulator</h1><p>Try a container weigh-in, or run a <b>guided scenario</b> below. Firmware keypad and setup menu: <a href="setup.html">setup simulator</a>.</p>
+<div class="grid"><section>
+<div class="unit">
+<div class="lcd"><div class="hdr"><b>ANT4</b><i class="rule"></i><span id="mode">GROSS</span><span id="banner"></span><span id="stable">MOTION</span><span id="fault" hidden>OVERLOAD</span></div>
+<div id="weight"><svg id="digits" viewBox="0 0 450 154" role="img"></svg><span class="wu">kg</span></div><div id="cells" hidden></div>
+<div class="foot" id="foot"><div class="track" aria-hidden="true"><i id="barfill"></i></div><div class="meta"><span id="tare"></span><span>MAX 30 kg &nbsp; d=0.005</span></div></div>
+<div class="keys"><button id="T">TARE</button><button id="C">CLEAR</button><button id="Z">ZERO</button><button id="P">PRINT</button><button id="V">CELLS</button></div></div></div>
+<div id="notice" role="status"></div>
+<div class="card"><div class="line"><h2>Weigh tickets</h2><button id="save" disabled>Save CSV</button></div><div id="tickets" aria-live="polite"></div></div>
+</section>
+<aside class="card"><h2>Platform load</h2>
+<div class="line" style="margin-top:14px"><label for="amount">Applied weight (kg)</label><input type="number" id="amount" min="0" max="33" step=".005"></div>
+<input type="range" id="slider" min="0" max="33" step=".005" aria-label="Applied weight in kilograms">
+<div class="row"><button id="empty">Unload</button><button id="box">2 kg</button><button id="add">+5 kg</button><button id="heavy">Overload</button></div>
+<hr><h2>Guided scenarios</h2>
+<p style="font-size:13px;margin:8px 0 10px">One-click demos. Each finishes with a status message you can repeat after <b>Reset</b>.</p>
+<div class="row"><button id="sc-guided" type="button">Weigh-in tour</button><button id="sc-tank" type="button">Tank fill</button><button id="sc-fault" type="button">Fix overload</button></div>
+<hr><div class="line"><h2>Load position</h2><button id="center">Center</button></div>
+<div class="platform" id="pad" tabindex="0" role="group" aria-label="Load position. Use arrow keys to move.">
+<span style="left:4%;top:6%"></span><span style="right:4%;top:6%"></span><span style="bottom:6%;left:4%"></span><span style="bottom:6%;right:4%"></span><div id="point"></div></div>
+<p style="font-size:13px">Drag the red dot or use the arrow keys to shift the load across four cells. The screen uses the same filter as a 4-input indicator on filter 6 with a 0.5 second response to 90% of a step. STABLE lights after the displayed division has matched that load for 0.5 s. ZERO snaps the reading; a load change does not.</p>
+<div class="stats"><div><small>Imbalance</small><b id="unb"></b></div><div><small>Net equivalent</small><b id="lb"></b></div></div>
+</aside></div><footer>Simulated four-cell platform · 30 kg capacity · 5 g divisions · Readings and tickets stay in this tab. Reset clears the session.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let engine;
+try {
+  const bytes=Uint8Array.from(atob('AGFzbQEAAAABGANgBn19fX19fQF9YAR9fX19AX1gAX0BfQMEAwABAgceAwV3ZWlnaAAACWltYmFsYW5jZQABBnBvdW5kcwACCpkCAzMBBn0gAEMAAAAAkiEGIAYgAZIhByAHIAKSIQggCCADkiEJIAkgBJMhCiAKIAWUIQsgCwvRAQEbfSAAQwAAAACSIQQgBCABkiEFIAUgApIhBiAGIAOSIQcgB0MAAIA+lCEIIAAgCJMhCSAJiyEKIApDAADIQpQhCyAHiyEMIAxDCtejO5chDSALIA2VIQ4gDkMAAAAAlyEPIAEgCJMhECAQiyERIBFDAADIQpQhEiASIA2VIRMgDyATlyEUIAIgCJMhFSAViyEWIBZDAADIQpQhFyAXIA2VIRggFCAYlyEZIAMgCJMhGiAaiyEbIBtDAADIQpQhHCAcIA2VIR0gGSAdlyEeIB4LEAEBfSAAQ4kYDUCUIQEgAQs='),c=>c.charCodeAt(0));
+  engine=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports;
+}catch(e){$('notice').textContent='WebAssembly failed to start. Open this file in a current browser with WebAssembly enabled.'; throw e}
+const round=n=>Math.sign(n)*Math.round(Math.abs(n)*200)/200;
+const fmt=n=>round(n).toFixed(3);
+const clamp=n=>Math.min(1,Math.max(0,n));
+/* Filter 6, four inputs: settings_response_ms → 500 ms to 90%. The simulator samples at 10 Hz. */
+const RESPONSE_MS=500, SAMPLE_MS=100, STABLE_MS=500, DIV=0.005;
+const alpha=1-Math.exp(-2.302585093*SAMPLE_MS/RESPONSE_MS);
+let load,x,y,offset,tare,view,stable,records,filt,simMs,bandSince,scripted;
+function targetCells(){
+  return [load*(1-x)*(1-y),load*x*(1-y),load*(1-x)*y,load*x*y];
+}
+function grossOf(cells){return engine.weigh(...cells,offset,1)}
+function read(){
+  const raw=targetCells();
+  const gross=grossOf(filt);
+  return {raw,gross,net:gross-(tare??0),over:gross>30};
+}
+function digits(value){
+  const segments=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
+  const parts=[[0,0,0],[60,0,90],[60,71,90],[0,142,0],[10,71,90],[10,0,90],[0,71,0]];
+  let pos=450,out='';
+  for(const c of [...value].reverse()){
+    if(c==='.'){pos-=18;out+='<circle cx="'+(pos+8)+'" cy="142" r="7"/>';continue}
+    pos-=68;
+    const lit=c==='-'?'g':segments[+c];
+    parts.forEach(([dx,dy,angle],i)=>{
+      if(lit.includes('abcdefg'[i]))out+='<path transform="translate('+(pos+dx)+' '+dy+') rotate('+angle+') scale('+(angle?1.18:1)+' 1)" d="M3 5L8 0H52L57 5L52 10H8Z"/>';
+    });
+  }
+  $('digits').innerHTML=out;$('digits').setAttribute('aria-label',value+' kg');
+}
+function render(){
+  const {raw,gross,net,over}=read();
+  const shown=over?'-----':fmt(net);
+  $('mode').textContent=tare===null?'GROSS':'NET';
+  $('mode').className=tare===null?'':'net';
+  $('stable').hidden=over;
+  $('stable').textContent=stable?'STABLE':'MOTION';
+  $('stable').className=stable?'on':'';
+  $('fault').hidden=!over;
+  $('banner').textContent=!over&&tare===null&&Math.abs(gross)<DIV/2?'ZERO':'';
+  $('weight').hidden=view;$('cells').hidden=!view;$('foot').hidden=view;
+  $('V').textContent=view?'WEIGH':'CELLS';
+  digits(shown);
+  const frac=Math.max(0,Math.min(1,gross/30));
+  $('barfill').style.width=(frac*100)+'%';
+  $('barfill').className=frac>0.9?'hot':'';
+  $('tare').textContent='TARE '+fmt(tare??0)+' kg';
+  $('point').style.left=x*100+'%';$('point').style.top=y*100+'%';
+  $('cells').innerHTML=filt.map((v,i)=>{
+    const label='LC'+(i+1);
+    $('pad').children[i].textContent=label+' '+raw[i].toFixed(3);
+    return '<span>'+label+' <b>'+fmt(v-offset/4)+'</b> kg</span>';
+  }).join('');
+  $('lb').textContent=over?'—':engine.pounds(net).toFixed(3)+' lb';
+  $('unb').textContent=engine.imbalance(...raw).toFixed(1)+'%';
+}
+function sample(){
+  simMs+=SAMPLE_MS;
+  const cells=targetCells();
+  for(let i=0;i<4;i++)filt[i]+=alpha*(cells[i]-filt[i]);
+  const gross=grossOf(filt);
+  const over=gross>30;
+  const close=!over&&Math.abs(gross-grossOf(cells))<=DIV/2;
+  if(!close)bandSince=simMs;
+  const was=stable;
+  stable=close&&simMs-bandSince>=STABLE_MS;
+  if(!scripted&&stable&&!was)say(over?'Over capacity. Reduce the load below 30 kg.':'Stable · Ready to weigh.');
+}
+function say(s){$('notice').textContent=s}
+function move(a,b,n=load){
+  const next=round(Math.max(0,Math.min(33,n)));
+  const changed=next!==load;
+  x=clamp(a);y=clamp(b);load=next;
+  $('slider').value=$('amount').value=load;
+  if(changed){
+    stable=false;
+    bandSince=simMs;
+    if(!scripted)say('Filter settling…');
+  }
+  render();
+}
+function tickets(){
+  $('save').disabled=!records.length;
+  $('tickets').textContent=records.slice().reverse().map(([id,g,t,n])=>'#'+id+'   Gross '+g+' kg   Tare '+t+' kg   Net '+n+' kg').join('\n')||'Press PRINT to record a stable reading.';
+}
+let tour=0;
+function snapFilter(){
+  filt=targetCells();
+  bandSince=simMs-STABLE_MS;
+  stable=true;
+}
+function reset(){
+  tour++;
+  records=[];load=2;x=y=.5;offset=0;tare=null;view=false;simMs=0;
+  snapFilter();
+  $('slider').value=$('amount').value=load;tickets();render();say('2 kg container on the platform. Press TARE to begin.');
+}
+function key(k){
+  const {gross,net,over}=read();
+  if(k==='V'){view=!view;render();return}
+  if(k==='C'){tare=null;say('Tare cleared. Showing gross weight.');render();return}
+  if(!stable||over)return say(over?'Over capacity. Reduce the load.':'Wait for STABLE and try again.');
+  if(k==='T'){
+    if(gross<=0)return say('Apply a positive load before taring.');
+    tare=gross;say('Tare saved. Add material to see the net weight.');
+  }
+  if(k==='Z'){
+    if(tare!==null)return say('Clear tare before zeroing.');
+    if(gross>.6)return say('Zero range is 2% of capacity (0.600 kg). Use TARE for a container.');
+    offset=load;snapFilter();say('Zero set at '+fmt(load)+' kg.');
+  }
+  if(k==='P'){records.push([records.length+1,fmt(gross),fmt(tare??0),fmt(net)]);tickets();say('Ticket #'+records.length+' recorded.')}
+  render();
+}
+for(const k of 'TCZPV'){
+  const b=$(k);
+  b.onclick=()=>key(k);
+  b.onpointerdown=()=>b.classList.add('down');
+  b.onpointerup=b.onpointercancel=b.onpointerleave=()=>b.classList.remove('down');
+}
+$('reset').onclick=reset;
+$('empty').onclick=()=>move(x,y,0);$('box').onclick=()=>move(x,y,2);
+$('add').onclick=()=>move(x,y,load+5);$('heavy').onclick=()=>move(x,y,32);
+$('center').onclick=()=>move(.5,.5);
+$('slider').oninput=e=>move(x,y,+e.target.value);
+$('amount').onchange=e=>move(x,y,e.target.value===''?load:+e.target.value);
+const pad=$('pad');
+function drag(e){const r=pad.getBoundingClientRect();move((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)}
+pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);drag(e)};
+pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))drag(e)};
+pad.onkeydown=e=>{const step={ArrowUp:[0,-.05],ArrowDown:[0,.05],ArrowLeft:[-.05,0],ArrowRight:[.05,0]}[e.key];if(step){e.preventDefault();move(x+step[0],y+step[1])}};
+$('save').onclick=()=>{
+  const url=URL.createObjectURL(new Blob(['Ticket,Gross kg,Tare kg,Net kg\r\n'+records.map(r=>r.join(',')).join('\r\n')],{type:'text/csv'}));
+  const a=document.createElement('a');a.href=url;a.download='ANT4-tickets.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+// Manual input or a newer tour takes ownership immediately.
+for(const type of ['pointerdown','keydown','input','click']){
+  document.addEventListener(type,()=>{tour++},true);
+}
+function waitStable(token){
+  return new Promise(resolve=>{
+    const start=performance.now();
+    const tick=()=>{
+      if(token!==tour)return resolve(false);
+      if(stable&&!read().over)return resolve(true);
+      if(performance.now()-start>15000)return resolve(false);
+      setTimeout(tick,50);
+    };
+    tick();
+  });
+}
+async function runTour(id){
+  scripted=true;
+  reset();
+  const token=tour;
+  const pause=async ms=>{
+    await new Promise(resolve=>setTimeout(resolve,ms));
+    return token===tour;
+  };
+  try{
+    if(!await pause(200))return;
+    if(id==='guided'){
+      key('T');
+      if(!await waitStable(token))return;
+      move(x,y,7);
+      say('Filter settling toward 5 kg net.');
+      if(!await waitStable(token))return;
+      key('P');
+      if(records.length)say('Guided weigh-in complete. Gross 7 kg, net 5 kg. Ticket saved.');
+      return;
+    }
+    const tank=id==='tank';
+    for(const kg of tank?[5,12,20]:[10,32,8]){
+      move(x,y,kg);
+      if(kg>30){
+        say('Over capacity. The reading climbs, then the display blanks.');
+        if(!await pause(1200))return;
+      }else{
+        if(tank)say('Filling to '+kg+' kg.');
+        if(!await waitStable(token))return;
+      }
+    }
+    say(tank?'Tank fill complete at 20 kg gross. Press PRINT to record a ticket.':'Load back in range. Stable weighing restored.');
+  }finally{scripted=false}
+}
+let acc=0,lastFrame=performance.now();
+function frame(now){
+  acc+=Math.min(400,now-lastFrame);lastFrame=now;
+  let n=0;
+  while(acc>=SAMPLE_MS&&n<4){acc-=SAMPLE_MS;sample();n++}
+  if(n)render();
+  requestAnimationFrame(frame);
+}
+for(const id of ['guided','tank','fault'])$('sc-'+id).onclick=()=>runTour(id);
+reset();
+requestAnimationFrame(frame);
+</script></html>
